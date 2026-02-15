@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wang Weize | Imperial Mandarin Authority</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;700;900&family=Plus+Jakarta+Sans:wght@400;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        /* === TEMA CHINA KUNO (IMPERIAL) === */
+        :root { --imperial-red: #C41E3A; --emperor-gold: #D4AF37; --ink-black: #1a1a1a; --rice-paper: #FDF6E3; }
+        body { background-color: var(--rice-paper); color: var(--ink-black); font-family: 'Noto Serif SC', serif; background-image: url('https://www.transparenttextures.com/patterns/natural-paper.png'); overflow-x: hidden; scroll-behavior: smooth; padding-bottom: 100px; }
+        
+        /* === ANIMASI DASAR === */
+        .emperor-name { font-family: 'Ma Shan Zheng', cursive; background: linear-gradient(90deg, #D4AF37, #FFF5B7, #D4AF37); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shimmer 3s linear infinite, float 4s ease-in-out infinite; display: inline-block; filter: drop-shadow(2px 4px 6px rgba(196,30,58,0.3)); }
+        @keyframes shimmer { to { background-position: 200% center; } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes shake { 0%,100% { transform: translateX(0); } 25%, 75% { transform: translateX(-5px); } 50% { transform: translateX(5px); } }
+        .shake { animation: shake 0.3s; }
+
+        /* === ANIMASI V4.0 (BERNAPAS & HIDUP) === */
+        @keyframes fall { to { transform: translateY(100vh) rotate(360deg); } }
+        @keyframes breathe { 0%, 100% { border-color: #C41E3A; box-shadow: 6px 6px 0 #C41E3A; } 50% { border-color: #D4AF37; box-shadow: 8px 8px 0 #D4AF37; } }
+        @keyframes ink-spread { 0% { box-shadow: 0 0 0 0 rgba(196,30,58,0.7); } 100% { box-shadow: 0 0 20px 10px rgba(196,30,58,0); } }
+        @keyframes dragon-dance { 0%,100% { transform: translateX(0) rotate(0deg); } 25% { transform: translateX(-5px) rotate(-5deg); } 75% { transform: translateX(5px) rotate(5deg); } }
+        @keyframes character-appear { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
+        @keyframes chinese-ink { 0% { filter: blur(10px); opacity: 0; } 100% { filter: blur(0); opacity: 1; } }
+        @keyframes typing { from { width: 0; } to { width: 100%; } }
+        @keyframes blink-caret { from, to { border-color: transparent; } 50% { border-color: #D4AF37; } }
+        @keyframes count-up { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* === UI KOMPONEN KHUSUS === */
+        .glass-scroll { background: rgba(253, 246, 227, 0.85); backdrop-filter: blur(5px); border: 2px solid var(--imperial-red); border-radius: 8px; animation: breathe 4s ease-in-out infinite; transition: all 0.5s; }
+        .hidden-tab { display: none !important; }
+        .active-nav { background: var(--imperial-red) !important; color: var(--emperor-gold) !important; transform: scale(1.05); }
+        .pictograph-card { transition: transform 0.5s; transform-style: preserve-3d; cursor: pointer; }
+        .pictograph-card:hover { transform: rotateY(180deg); }
+        canvas { touch-action: none; cursor: crosshair; }
+
+        /* === CHATBOT UI === */
+        #chat-window { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); transform-origin: bottom right; }
+        .chat-bubble-user { background: var(--emperor-gold); color: var(--ink-black); border-radius: 15px 15px 2px 15px; padding: 10px; font-size: 12px; font-weight: bold; }
+        .chat-bubble-ai { background: var(--imperial-red); color: white; border-radius: 15px 15px 15px 2px; padding: 12px; font-size: 12px; box-shadow: 2px 2px 5px rgba(0,0,0,0.2); }
+        .chat-bubble-ai p { margin-bottom: 0.5rem; }
+        .chat-bubble-ai p:last-child { margin-bottom: 0; }
+        .chat-bubble-ai ul { padding-left: 1.2rem; list-style-type: disc; margin-bottom: 0.5rem; }
+        .chat-bubble-ai strong { color: var(--emperor-gold); font-weight: 900; }
+
+        /* === CLASS EFEK V4.0 === */
+        .imperial-particle { position: fixed; top: -10px; pointer-events: none; z-index: 0; opacity: 0.15; animation: fall linear infinite; font-size: 24px; color: #D4AF37; }
+        .ink-hover { transition: all 0.5s; }
+        .ink-hover:hover { animation: ink-spread 1s ease-out; transform: scale(1.02); }
+        .burn-edge { position: relative; overflow: hidden; }
+        .burn-edge::after { content: ''; position: absolute; bottom: -2px; right: -2px; width: 50px; height: 50px; background: linear-gradient(135deg, transparent 50%, rgba(196,30,58,0.3) 50%); filter: blur(3px); pointer-events: none; }
+        .dragon-hover { transition: all 0.5s; }
+        .dragon-hover:hover { animation: dragon-dance 0.5s ease; color: #D4AF37 !important; }
+        .character-reveal { opacity: 0; animation: character-appear 0.5s ease forwards; }
+        .chinese-ink { animation: chinese-ink 2s ease-out; }
+        .typing-effect { overflow: hidden; white-space: nowrap; border-right: 2px solid #D4AF37; width: 0; animation: typing 3s steps(40, end) forwards, blink-caret 0.75s step-end infinite; }
+        .hover-3d { transition: transform 0.3s; transform-style: preserve-3d; }
+        .hover-3d:hover { transform: perspective(1000px) rotateX(2deg) rotateY(2deg); }
+        .mirror-effect { position: relative; }
+        .mirror-effect::before { content: attr(data-text); position: absolute; top: 100%; left: 0; width: 100%; transform: scaleY(-1); opacity: 0.3; background: linear-gradient(transparent, #C41E3A); -webkit-background-clip: text; -webkit-text-fill-color: transparent; pointer-events: none; }
+        .stat-number { animation: count-up 1s ease-out; }
+
+        /* Scrollbar Mewah */
+        ::-webkit-scrollbar { width: 8px; background: #1a1a1a; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #C41E3A, #D4AF37); border-radius: 10px; border: 2px solid #1a1a1a; }
+    </style>
+</head>
+<body>
+
+    <div id="particle-container" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0;"></div>
+
+    <div style="position: fixed; top: 10px; left: 10px; font-size: 48px; opacity: 0.1; pointer-events: none; transform: rotate(-15deg); z-index: 0;">🐉</div>
+    <div style="position: fixed; bottom: 100px; right: 10px; font-size: 64px; opacity: 0.1; pointer-events: none; transform: rotate(15deg); z-index: 0;">🐲</div>
+
+    <div id="loader" class="fixed inset-0 bg-[#1a1a1a] z-[9999] flex flex-col items-center justify-center text-yellow-500">
+        <div class="text-6xl font-black font-['Ma_Shan_Zheng'] animate-spin mb-4">王</div>
+        <h1 class="text-xl font-bold tracking-widest uppercase">Membangun Dinasti Cuan...</h1>
+    </div>
+
+    <header class="p-8 md:p-12 text-center relative overflow-hidden z-10">
+        <div class="absolute top-0 left-0 w-full h-3 bg-gradient-to-r from-red-900 via-red-600 to-red-900 border-b-2 border-yellow-500"></div>
+        <div class="mt-6 animate-fade-in relative z-10">
+            <p class="text-[10px] md:text-xs tracking-[0.5em] font-black text-red-800 uppercase mb-2">Native Authority • Shaanxi DNA</p>
+            <h1 class="text-6xl md:text-8xl emperor-name mirror-effect" data-text="WANG WEIZE">WANG WEIZE</h1>
+            <p class="mt-4 text-red-900 font-bold italic max-w-lg mx-auto border-l-4 border-yellow-500 pl-4" id="header-quote">
+                "10 Tahun di China. Bapak gue asli Shaanxi. Belajar Mandarin di sini isinya daging semua biar lu gak Boncos dan dapet Cuan!"
+            </p>
+        </div>
+    </header>
+
+    <nav class="fixed bottom-0 w-full z-40 flex justify-start md:justify-center gap-2 p-3 bg-[#1a1a1a] border-t-4 border-yellow-500 overflow-x-auto shadow-2xl whitespace-nowrap">
+        <button onclick="tab('home')" id="n-home" class="px-4 py-2 bg-white text-red-900 border-2 border-red-900 font-bold text-[10px] md:text-xs uppercase rounded active-nav shrink-0 dragon-hover">Utama</button>
+        <button onclick="tab('profil')" id="n-profil" class="px-4 py-2 bg-white text-red-900 border-2 border-red-900 font-bold text-[10px] md:text-xs uppercase rounded shrink-0 dragon-hover">Profil Suhu</button>
+        <button onclick="tab('dasar')" id="n-dasar" class="px-4 py-2 bg-white text-red-900 border-2 border-red-900 font-bold text-[10px] md:text-xs uppercase rounded shrink-0 dragon-hover">Dasar</button>
+        <button onclick="tab('shaanxi')" id="n-shaanxi" class="px-4 py-2 bg-white text-red-900 border-2 border-red-900 font-bold text-[10px] md:text-xs uppercase rounded shrink-0 dragon-hover">Shaanxi</button>
+        <button onclick="tab('bisnis')" id="n-bisnis" class="px-4 py-2 bg-white text-red-900 border-2 border-red-900 font-bold text-[10px] md:text-xs uppercase rounded shrink-0 dragon-hover">Cuan</button>
+        <button onclick="tab('video')" id="n-video" class="px-4 py-2 bg-white text-red-900 border-2 border-red-900 font-bold text-[10px] md:text-xs uppercase rounded shrink-0 dragon-hover">TV</button>
+    </nav>
+
+    <button onclick="toggleChat()" class="fixed bottom-20 right-4 bg-gradient-to-br from-red-600 to-red-900 border-2 border-yellow-500 w-14 h-14 rounded-full z-50 shadow-[0_0_15px_rgba(212,175,55,0.6)] text-2xl animate-bounce flex items-center justify-center dragon-hover">🐉</button>
+    <div id="chat-window" class="fixed bottom-36 right-4 w-[85%] md:w-[350px] h-[500px] bg-[#FDF6E3] border-4 border-red-900 rounded-lg z-50 flex flex-col scale-0 opacity-0 overflow-hidden shadow-2xl">
+        <div class="p-3 bg-red-900 text-yellow-500 font-black text-xs flex justify-between items-center">
+            <span>🐉 OTAK SUHU WEIZE (VERSI MASTER)</span>
+            <button onclick="toggleChat()" class="text-white hover:text-yellow-500 text-lg dragon-hover">✕</button>
+        </div>
+        <div id="chat-msgs" class="flex-grow p-4 overflow-y-auto space-y-3 bg-[url('https://www.transparenttextures.com/patterns/natural-paper.png')]">
+            <div class="flex justify-start character-reveal"><span class="chat-bubble-ai inline-block">Halo bos! Gue <b>Super AI Wang Weize</b>. Hafal semua bahasa (Shaanxi, Hokkian, Medan Gaul). Ketik <b>'semua bahasa'</b>, <b>'cuan'</b>, atau <b>'profil'</b>. Gas tanya! 🔥</span></div>
+        </div>
+        <form onsubmit="askLocalAI(event)" class="p-3 bg-red-950 flex gap-2 border-t-2 border-yellow-500">
+            <input id="ai-in" type="text" class="bg-white text-black flex-grow rounded px-3 py-2 text-xs font-bold outline-none border-2 border-red-900" placeholder="Tanya Suhu...">
+            <button class="bg-yellow-500 text-red-900 px-4 py-2 rounded font-black uppercase hover:bg-yellow-400 dragon-hover">Gas</button>
+        </form>
+    </div>
+
+    <div style="position: fixed; bottom: 85px; left: 10px; background: rgba(0,0,0,0.7); color: #D4AF37; padding: 5px 10px; border-radius: 20px; font-size: 10px; border: 1px solid #C41E3A; z-index: 30; backdrop-filter: blur(5px);">
+        🐉 汪为泽 | Satu-satunya di Medan | 28 Tahun
+    </div>
+    <div style="position: fixed; top: 50%; left: 2px; transform: translateY(-50%); writing-mode: vertical-rl; background: linear-gradient(180deg, #C41E3A, #D4AF37); color: white; padding: 10px 3px; border-radius: 5px; font-size: 10px; font-weight: bold; letter-spacing: 2px; z-index: 30; opacity: 0.9; box-shadow: 2px 2px 10px rgba(0,0,0,0.5);">
+        SHAANXI • MEDAN • HOKKIAN
+    </div>
+
+    <main class="max-w-4xl mx-auto p-4 md:p-6 space-y-8 w-full relative z-10">
+
+        <div id="home" class="tab-content">
+            <div class="glass-scroll ink-hover hover-3d burn-edge p-6 md:p-8 space-y-8">
+                <div class="text-center space-y-2">
+                    <h2 class="text-3xl font-black text-red-900">SELAMAT DATANG DI KEKAISARAN</h2>
+                    <p class="text-sm font-bold opacity-80">Lupakan kursus **Receh**, di sini kita main kasar buat bisnis.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="p-6 bg-red-900 text-yellow-500 rounded text-center border-2 border-yellow-500 shadow-lg hover:scale-105 transition cursor-pointer dragon-hover" onclick="tab('profil')">
+                        <h3 class="text-4xl font-black mb-2 stat-number">12</h3><p class="text-xs font-bold uppercase tracking-widest">Tahun Pendidikan Formal</p>
+                    </div>
+                    <div class="p-6 bg-red-900 text-yellow-500 rounded text-center border-2 border-yellow-500 shadow-lg hover:scale-105 transition cursor-pointer dragon-hover" onclick="tab('profil')">
+                        <h3 class="text-4xl font-black mb-2 font-['Ma_Shan_Zheng'] stat-number">汪</h3><p class="text-xs font-bold uppercase tracking-widest">Marga Wang Tunggal</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="profil" class="tab-content hidden-tab space-y-8 animate-fade-in">
+            <div class="glass-scroll ink-hover hover-3d burn-edge p-6 md:p-8 bg-gradient-to-br from-red-950 to-black text-yellow-500 border-yellow-500 shadow-[8px_8px_0_#D4AF37]">
+                <h2 class="text-3xl font-black mb-2 border-b-2 border-yellow-500 pb-2">🧬 DNA & SILSILAH KERAJAAN</h2>
+                <p class="text-xs font-bold text-gray-400 mb-6">Bukan kaleng-kaleng, ini asal muasal darah Native Shaanxi gue.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 text-center">
+                    <div class="p-4 border border-yellow-600/50 bg-black/50 rounded">
+                        <h4 class="font-black text-2xl stat-number">50%</h4><p class="text-xs uppercase tracking-widest text-red-400">Shaanxi (China)</p>
+                    </div>
+                    <div class="p-4 border border-yellow-600/50 bg-black/50 rounded">
+                        <h4 class="font-black text-2xl stat-number">25%</h4><p class="text-xs uppercase tracking-widest text-red-400">Hokkian</p>
+                    </div>
+                    <div class="p-4 border border-yellow-600/50 bg-black/50 rounded">
+                        <h4 class="font-black text-2xl stat-number">25%</h4><p class="text-xs uppercase tracking-widest text-red-400">Medan Native</p>
+                    </div>
+                </div>
+                
+                <div class="space-y-3 text-sm">
+                    <div class="flex justify-between items-center border-b border-yellow-900/50 pb-2">
+                        <span class="font-bold text-gray-300">Kakek & Nenek (Ayah)</span><span class="font-black text-right">Asli Shaanxi (陕西), China</span>
+                    </div>
+                    <div class="flex justify-between items-center border-b border-yellow-900/50 pb-2">
+                        <span class="font-bold text-gray-300">Ayah</span><span class="font-black text-right">Wang (汪), Migrasi ke Medan 1975</span>
+                    </div>
+                    <div class="flex justify-between items-center border-b border-yellow-900/50 pb-2">
+                        <span class="font-bold text-gray-300">Ibu</span><span class="font-black text-right">Huang (黄), Keturunan Hokkian-Medan</span>
+                    </div>
+                    <div class="flex justify-between items-center pt-2">
+                        <span class="font-bold text-red-400">Wang Weize (Gue)</span><span class="font-black text-right text-lg">Marga 汪 Tunggal di Medan</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="glass-scroll ink-hover hover-3d burn-edge p-6">
+                    <h2 class="text-xl font-black text-red-900 mb-4">🎓 JEJAK LANGKAH (12 THN)</h2>
+                    <div class="border-l-4 border-red-900 pl-4 space-y-4">
+                        <div><span class="bg-red-900 text-white text-[10px] px-2 py-1 rounded font-bold">1998 - 2006</span><h4 class="font-black mt-1">Lahir & SD (Medan)</h4></div>
+                        <div><span class="bg-yellow-500 text-red-900 text-[10px] px-2 py-1 rounded font-bold">2006 - 2014</span><h4 class="font-black mt-1">Era Shaanxi (China)</h4><p class="text-xs opacity-80">Migrasi! SD Gaoxin No.1 ➔ SMP Tieyi ➔ SMA Shaanxi Normal Univ.</p></div>
+                        <div><span class="bg-red-900 text-white text-[10px] px-2 py-1 rounded font-bold">2014 - 2016</span><h4 class="font-black mt-1">Balik Medan</h4><p class="text-xs opacity-80">SMA Negeri 1 Medan.</p></div>
+                        <div><span class="bg-black text-yellow-500 text-[10px] px-2 py-1 rounded font-bold">2016 - 2026</span><h4 class="font-black mt-1">Penguasa Cuan</h4></div>
+                    </div>
+                </div>
+                <div class="glass-scroll ink-hover hover-3d burn-edge p-6">
+                    <h2 class="text-xl font-black text-red-900 mb-4">🗣️ SENJATA BAHASA</h2>
+                    <div class="space-y-4">
+                        <div class="bg-white p-3 rounded border border-red-200 shadow-sm"><div class="flex justify-between mb-1"><span class="font-black">🇨🇳 Mandarin</span><span class="text-yellow-600 font-bold">★ NATIVE</span></div><p class="text-[10px] uppercase font-bold text-gray-500">Logat: Shaanxi Medok & Tegas</p></div>
+                        <div class="bg-white p-3 rounded border border-red-200 shadow-sm"><div class="flex justify-between mb-1"><span class="font-black">🇮🇩 Indonesia</span><span class="text-yellow-600 font-bold">★ NATIVE</span></div><p class="text-[10px] uppercase font-bold text-gray-500">Logat: Medan Gaul</p></div>
+                        <div class="grid grid-cols-2 gap-2 mt-2">
+                            <div class="bg-gray-100 p-2 rounded text-center"><span class="font-black text-xs block">🇨🇳 Hokkian</span><span class="text-[10px] text-gray-500">Lancar (50%)</span></div>
+                            <div class="bg-gray-100 p-2 rounded text-center"><span class="font-black text-xs block">🇬🇧 Inggris</span><span class="text-[10px] text-gray-500">Menengah (50%)</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="dasar" class="tab-content hidden-tab space-y-8">
+            <div class="glass-scroll ink-hover hover-3d burn-edge p-6 md:p-8">
+                <h2 class="text-2xl font-black text-red-900 mb-6 border-b-2 border-red-900 pb-2">1. PONDASI NADA</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="speak('mā')" class="dragon-hover p-4 bg-white border-2 border-red-900 font-black text-xl rounded shadow-[4px_4px_0_#C41E3A]">mā 🔊</button>
+                    <button onclick="speak('má')" class="dragon-hover p-4 bg-white border-2 border-red-900 font-black text-xl rounded shadow-[4px_4px_0_#C41E3A]">má 🔊</button>
+                    <button onclick="speak('mǎ')" class="dragon-hover p-4 bg-white border-2 border-red-900 font-black text-xl rounded shadow-[4px_4px_0_#C41E3A]">mǎ 🔊</button>
+                    <button onclick="speak('mà')" class="dragon-hover p-4 bg-white border-2 border-red-900 font-black text-xl rounded shadow-[4px_4px_0_#C41E3A]">mà 🔊</button>
+                </div>
+            </div>
+
+            <div class="glass-scroll ink-hover burn-edge p-6 md:p-8">
+                <h2 class="text-2xl font-black text-red-900 mb-2">2. LOGIKA HANZI (GAMBAR)</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+                    <div class="h-40 relative group cursor-pointer perspective" onclick="this.classList.toggle('[&>div]:rotate-y-180')">
+                        <div class="w-full h-full transition-transform duration-700 transform-style-3d relative">
+                            <div class="absolute w-full h-full bg-white border-2 border-red-900 flex items-center justify-center text-6xl font-['Ma_Shan_Zheng'] shadow-[4px_4px_0_#C41E3A] backface-hidden">人</div>
+                            <div class="absolute w-full h-full bg-red-900 text-yellow-500 border-2 border-yellow-500 flex flex-col items-center justify-center rotate-y-180 backface-hidden p-4 text-center"><h4 class="font-black text-xl">Rén (Orang)</h4></div>
+                        </div>
+                    </div>
+                    <div class="h-40 relative group cursor-pointer perspective" onclick="this.classList.toggle('[&>div]:rotate-y-180')">
+                        <div class="w-full h-full transition-transform duration-700 transform-style-3d relative">
+                            <div class="absolute w-full h-full bg-white border-2 border-red-900 flex items-center justify-center text-6xl font-['Ma_Shan_Zheng'] shadow-[4px_4px_0_#C41E3A] backface-hidden">山</div>
+                            <div class="absolute w-full h-full bg-red-900 text-yellow-500 border-2 border-yellow-500 flex flex-col items-center justify-center rotate-y-180 backface-hidden p-4 text-center"><h4 class="font-black text-xl">Shān (Gunung)</h4></div>
+                        </div>
+                    </div>
+                    <div class="h-40 relative group cursor-pointer perspective" onclick="this.classList.toggle('[&>div]:rotate-y-180')">
+                        <div class="w-full h-full transition-transform duration-700 transform-style-3d relative">
+                            <div class="absolute w-full h-full bg-white border-2 border-red-900 flex items-center justify-center text-6xl font-['Ma_Shan_Zheng'] shadow-[4px_4px_0_#C41E3A] backface-hidden">木</div>
+                            <div class="absolute w-full h-full bg-red-900 text-yellow-500 border-2 border-yellow-500 flex flex-col items-center justify-center rotate-y-180 backface-hidden p-4 text-center"><h4 class="font-black text-xl">Mù (Pohon)</h4></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-scroll ink-hover hover-3d burn-edge p-6 md:p-8 text-center">
+                <h2 class="text-2xl font-black text-red-900 mb-2">3. PAPAN TULIS DIGITAL</h2>
+                <div class="bg-white p-2 border-4 border-double border-red-900 inline-block w-full max-w-[300px]">
+                    <canvas id="paint" width="280" height="280" class="border border-gray-300 w-full bg-[url('https://www.transparenttextures.com/patterns/rice-paper-2.png')]"></canvas>
+                </div>
+                <div class="mt-4 flex justify-center gap-4">
+                    <button onclick="clearCanvas()" class="dragon-hover px-6 py-2 bg-[#1a1a1a] text-white font-bold text-xs rounded">HAPUS TINTA</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="shaanxi" class="tab-content hidden-tab">
+            <div class="glass-scroll ink-hover hover-3d burn-edge p-6 md:p-8 bg-gradient-to-br from-red-950 to-[#1a1a1a] text-white border-yellow-500 shadow-[8px_8px_0_#D4AF37]">
+                <h2 class="text-3xl font-black text-yellow-500 mb-2">SHAANXI CORNER 陕西</h2>
+                <div class="space-y-6 mt-6">
+                    <div class="p-4 bg-white/5 border border-yellow-500/50 rounded">
+                        <h4 class="font-black text-yellow-500 text-xl mb-1">1. "Udah Makan?"</h4>
+                        <p class="text-sm font-bold mb-4">Chī fàn le ma? (吃饭了吗?)</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="speak('Chī fàn le ma?')" class="dragon-hover bg-blue-900 text-white px-4 py-2 text-xs font-bold rounded flex-1">Standar 🔊</button>
+                            <button onclick="alert('Di Shaanxi, ditarik berat ke bawah (chī liě me). Lidah gak usah terlalu ditekuk.')" class="dragon-hover bg-yellow-600 text-black px-4 py-2 text-xs font-black rounded flex-1">Shaanxi Style 🔊</button>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-white/5 border border-yellow-500/50 rounded">
+                        <h4 class="font-black text-yellow-500 text-xl mb-1">2. "Apaan tuh?"</h4>
+                        <p class="text-sm font-bold mb-4">Shénme? (什么?)</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="speak('Shénme')" class="dragon-hover bg-blue-900 text-white px-4 py-2 text-xs font-bold rounded flex-1">Standar 🔊</button>
+                            <button onclick="alert('Di Shaanxi sering disingkat jadi Sā (撒). Singkat, padat, jantan!')" class="dragon-hover bg-yellow-600 text-black px-4 py-2 text-xs font-black rounded flex-1">Shaanxi Slang 🔊</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="bisnis" class="tab-content hidden-tab space-y-8">
+            <div class="glass-scroll ink-hover hover-3d burn-edge p-6 md:p-8">
+                <h2 class="text-3xl font-black text-red-900 border-b-2 border-red-900 pb-2 mb-6">KAMUS NEGO CUAN</h2>
+                <div class="space-y-3">
+                    <div class="p-4 bg-white border-2 border-red-900 rounded shadow-[4px_4px_0_#C41E3A] flex justify-between items-center">
+                        <div><p class="text-[10px] font-black uppercase text-gray-500">Nanya Harga</p><h4 class="font-bold text-lg">Duōshǎo qián?</h4></div>
+                        <button onclick="speak('Duōshǎo qián?')" class="dragon-hover text-2xl">🔊</button>
+                    </div>
+                    <div class="p-4 bg-white border-2 border-red-900 rounded shadow-[4px_4px_0_#C41E3A] flex justify-between items-center">
+                        <div><p class="text-[10px] font-black uppercase text-gray-500">Jurus Diskon</p><h4 class="font-bold text-lg">Piányi diǎnr ba!</h4></div>
+                        <button onclick="speak('Piányi diǎnr ba!')" class="dragon-hover text-2xl">🔊</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-scroll ink-hover hover-3d burn-edge p-6 md:p-8 bg-red-900 text-white">
+                <h2 class="text-2xl font-black text-yellow-500 mb-2">SIMULASI PABRIK HP 🏭</h2>
+                <div id="sim-box" class="p-4 bg-white/10 rounded border border-yellow-500 text-center mt-6">
+                    <h3 class="text-xl font-bold mb-6">"Zhege 50 kuai, boss!" (Ini 50 RMB bos!)</h3>
+                    <div class="space-y-3">
+                        <button onclick="simResult('boncos')" class="dragon-hover w-full p-3 bg-red-950 border border-red-500 font-bold rounded">A. "Hǎo de, xièxiè!"</button>
+                        <button onclick="simResult('cuan')" class="dragon-hover w-full p-3 bg-red-950 border border-red-500 font-bold rounded">B. "Tài guì le! Piányi diǎnr ba!"</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="video" class="tab-content hidden-tab">
+            <div class="glass-scroll ink-hover hover-3d burn-edge p-6 md:p-8">
+                <h2 class="text-3xl font-black text-red-900 border-b-2 border-red-900 pb-2 mb-6">TV MANDARIN</h2>
+                <div class="space-y-6">
+                    <div class="border-4 border-red-900 shadow-[6px_6px_0_#C41E3A] rounded overflow-hidden">
+                        <iframe width="100%" height="250" src="https://www.youtube.com/embed/8eW7O_z78wE" title="Belajar Mandarin" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // --- 1. EFEK VISUAL V4.0 ---
+        function createParticles() {
+            const container = document.getElementById('particle-container');
+            if (!container) return;
+            const symbols = ['王', '汪', '福', '💰', '🐉', '🏮', '🇨🇳', '🇮🇩', '⚡', '🔥'];
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'imperial-particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                particle.style.animationDelay = (Math.random() * 5) + 's';
+                particle.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                particle.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+                container.appendChild(particle);
+            }
+        }
+
+        function activateUpgrade() {
+            const quote = document.getElementById('header-quote');
+            if (quote && !quote.querySelector('.typing-effect')) {
+                const text = quote.innerText;
+                quote.innerHTML = `<span class="typing-effect">${text}</span>`;
+            }
+            document.querySelectorAll('.text-4xl.font-black').forEach(stat => stat.classList.add('stat-number'));
+        }
+
+        // --- 2. SISTEM TABS ---
+        window.onload = () => {
+            createParticles();
+            activateUpgrade();
+            setTimeout(() => { document.getElementById("loader").style.display = "none"; }, 1000);
+            switchTab(localStorage.getItem("lastTab") || "home");
+        };
+
+        function tab(id) {
+            localStorage.setItem("lastTab", id);
+            ['home', 'profil', 'dasar', 'shaanxi', 'bisnis', 'video'].forEach(t => {
+                const el = document.getElementById(t);
+                if(el) el.classList.add('hidden-tab');
+                const nav = document.getElementById('n-' + t);
+                if(nav) nav.classList.remove('active-nav');
+            });
+            document.getElementById(id).classList.remove('hidden-tab');
+            document.getElementById('n-' + id).classList.add('active-nav');
+            window.scrollTo({top:0, behavior:'smooth'});
+        }
+        function switchTab(id) { tab(id); } 
+
+        function speak(t) { 
+            if(!window.speechSynthesis) return;
+            window.speechSynthesis.cancel();
+            const m = new SpeechSynthesisUtterance(t);
+            m.lang = 'zh-CN'; m.rate = 0.8;
+            window.speechSynthesis.speak(m);
+        }
+
+        // --- 3. CANVAS PAPAN TULIS ---
+        const canvas = document.getElementById('paint');
+        const ctx = canvas.getContext('2d');
+        let painting = false;
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            let clientX = e.clientX; let clientY = e.clientY;
+            if (e.touches && e.touches.length > 0) { clientX = e.touches[0].clientX; clientY = e.touches[0].clientY; }
+            const scaleX = canvas.width / rect.width; const scaleY = canvas.height / rect.height;
+            return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
+        }
+        function startPosition(e) { e.preventDefault(); painting = true; draw(e); }
+        function finishedPosition(e) { e.preventDefault(); painting = false; ctx.beginPath(); }
+        function draw(e) {
+            if(!painting) return; e.preventDefault(); const pos = getPos(e);
+            ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1a1a1a';
+            ctx.lineTo(pos.x, pos.y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(pos.x, pos.y);
+        }
+        canvas.addEventListener('mousedown', startPosition); canvas.addEventListener('mouseup', finishedPosition); canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('touchstart', startPosition, {passive: false}); canvas.addEventListener('touchend', finishedPosition, {passive: false}); canvas.addEventListener('touchmove', draw, {passive: false});
+        function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+
+        function simResult(res) {
+            const box = document.getElementById('sim-box');
+            if(res === 'boncos') {
+                box.innerHTML = `<h3 class="text-2xl font-black text-red-500 mb-2">WADUH, BONCOS! 😭</h3><p class="text-sm">Supplier ketawa. Harusnya lu nawar dulu!</p><button onclick="location.reload()" class="mt-4 bg-white text-red-900 px-4 py-2 font-bold rounded dragon-hover">Ulangi</button>`;
+            } else {
+                box.innerHTML = `<h3 class="text-2xl font-black text-green-400 mb-2">ANJAY, CUAN! 🔥</h3><p class="text-sm">Supplier kaget. Lu dapet 35 RMB.</p><button onclick="location.reload()" class="mt-4 bg-yellow-500 text-red-900 px-4 py-2 font-bold rounded dragon-hover">Main Lagi</button>`;
+            }
+        }
+
+        function toggleChat() {
+            const w = document.getElementById('chat-window');
+            w.classList.toggle('scale-0'); w.classList.toggle('opacity-0');
+        }
+
+        // --- 4. SUPER AI DATABASE (V3 + SENTIMENT V4) ---
+        const masterAI = {
+            pribadi: { namaLengkap: "Wang Weize (汪为泽)", umur: "28 tahun (2026)", marga: "汪 (Wang) - BUKAN 王!", artiMarga: "Air luas, samudra", statusMarga: "🏆 SATU-SATUNYA marga 汪 di Medan!" },
+            dna: { visual: "🟥 50% Shaanxi + 🟨 25% Hokkian + 🟩 12% Indo + 🔵 13% Misteri", silsilah: { kakekAyah: "汪 - Shaanxi asli", nenekAyah: "? - Shaanxi asli", kakekIbu: "黄 (Huang) - Hokkian asli", nenekIbu: "? - Medan asli", ayah: "汪 - Lahir Shaanxi, migrasi 1975", ibu: "黄 - Lahir Medan, keturunan Hokkian" } },
+            pendidikan: [ { tahun: "2004-2006", sekolah: "SD Harapan Medan" }, { tahun: "2006-2010", sekolah: "SD Gaoxin No.1 (Shaanxi)" }, { tahun: "2010-2013", sekolah: "SMP Tieyi (Shaanxi)" }, { tahun: "2013-2014", sekolah: "SMA Shaanxi Normal Univ" }, { tahun: "2014-2016", sekolah: "SMA Negeri 1 Medan" } ],
+            bahasa: {
+                mandarinShaanxi: { level: "NATIVE ★★★★★", ciri: "Medok, tegas, keras", kataKunci: [ { kata: "什么", standar: "shénme", shaanxi: "sā (撒)", arti: "apa" }, { kata: "吃饭了吗", standar: "chī fàn le ma", shaanxi: "chī liě me (吃咧么)", arti: "udah makan?" }, { kata: "干什么", standar: "gàn shénme", shaanxi: "zòu sā (奏撒)", arti: "ngapain?" } ], contohKalimat: [ "你奏撒期？ (Nǐ zòu sā qī?) = Lu mau ngapain?" ] },
+                hokkianMedan: { level: "LANCAR BICARA ★★★★★", ciri: "Bisnis, pasar, campuran", kataKunci: [ { kata: "lu", hokkian: "lu (汝)", arti: "kamu" }, { kata: "gua", hokkian: "gua (我)", arti: "saya" }, { kata: "cuan", hokkian: "tsuân (赚)", arti: "untung" }, { kata: "bok cuan", hokkian: "bo̍k tsuân (没赚)", arti: "boncos" } ], contohKalimat: [ "Gua bok cuan hari ini = Saya nggak untung" ] },
+                medanGaul: { level: "NATIVE ★★★★★", ciri: "Campuran Melayu, Batak", kataKunci: [ { kata: "kita", medan: "kite", arti: "saya/kami" }, { kata: "nggak", medan: "kaga", arti: "tidak" }, { kata: "banget", medan: "kali", arti: "sangat" } ], contohKalimat: [ "Kite kaga galak kali, bos! = Saya nggak marah banget!" ] }
+            },
+            jurusCuan: { filosofi: "Nego itu senjata utama! Diam = Boncos!", tahapanNego: [ "1. Tanya: 'Duōshǎo qián?'", "2. Kaget: 'Tài guì le!'", "3. Tekan: 'Piányi diǎnr ba!'" ], tips: [ "Pake ekspresi kecewa pas denger harga", "Sebut harga pesaing", "Pake Hokkian: 'Lu e cepek? Mahal kali!'" ] },
+            detectBahasa: function(text) { const l = text.toLowerCase(); if (l.includes('sā') || l.includes('liě') || l.includes('zòu')) return "🇨🇳 Mandarin Shaanxi"; else if (l.includes('lu') && l.includes('gua') && (l.includes('cuan') || l.includes('bok'))) return "🏮 Hokkian Medan"; else if (l.includes('kite') || l.includes('kaga') || l.includes('kali') || l.includes('iyo')) return "🏝️ Bahasa Medan Gaul"; else if (l.includes('apa') || l.includes('saya') || l.includes('kamu')) return "🇮🇩 Bahasa Indonesia"; else return "❓ Gak jelas"; },
+            ceritaHidup: function() { return `**WANG WEIZE - THE LIVING LEGEND** 📜\nLahir Medan 1998, darah 50% Shaanxi (dari ayah), 25% Hokkian (dari ibu), 12% Medan asli, 13% misteri.\n\n👶 **0-8 tahun:** Medan\n✈️ **2006:** Pindah Shaanxi (umur 8 tahun)\n📚 **2006-2014:** 8 tahun sekolah di Shaanxi\n✈️ **2014:** Balik Medan\n📚 **2014-2016:** SMAN 1 Medan\n💼 **2016-2026:** Konsultan Mandarin\n\n**Sekarang:** 28 tahun, SATU-SATUNYA marga 汪 di Medan!`; }
+        };
+
+        function analyzeSentiment(text) {
+            const positive = ['cuan', 'mantap', 'keren', 'sukses', 'gas'];
+            const negative = ['boncos', 'rugi', 'susah', 'sulit', 'gagal'];
+            let score = 0;
+            positive.forEach(word => text.toLowerCase().includes(word) && score++);
+            negative.forEach(word => text.toLowerCase().includes(word) && score--);
+            return score;
+        }
+
+        function masterAskAI(userInput) {
+            const input = userInput.toLowerCase().trim();
+            const sentiment = analyzeSentiment(input);
+            let extra = "";
+            if (sentiment > 0) extra = "\n\n🔥 *Anjay! Semangat cuan lu kerasa sampe sini!*";
+            if (sentiment < 0) extra = "\n\n😭 *Waduh, jangan boncos dong bos! Tetap semangat!*";
+
+            const r = {
+                'siapa|nama|profil|about': () => `**${masterAI.pribadi.namaLengkap}** - ${masterAI.pribadi.umur}, lahir Medan 1998.\nMarga **${masterAI.pribadi.marga}** (${masterAI.pribadi.artiMarga}) - ${masterAI.pribadi.statusMarga}\nDNA: 50% Shaanxi + 25% Hokkian + 12% Indo\nKetik 'cerita' buat tau perjalanan hidup gue.`,
+                'cerita|hidup|sejarah|perjalanan': () => masterAI.ceritaHidup(),
+                'dna|darah|keturunan|silsilah': () => `🧬 **DNA WANG WEIZE:**\n${masterAI.dna.visual}\n\n**Silsilah:**\n👴 Kakek (Ayah): ${masterAI.dna.silsilah.kakekAyah}\n👩 Ibu: ${masterAI.dna.silsilah.ibu}\nGue bukti hidup kawin silang budaya!`,
+                'mandarin|shaanxi|陕西|china': () => `🇨🇳 **MANDARIN SHAANXI (陕西话)**\nCiri: ${masterAI.bahasa.mandarinShaanxi.ciri}\n\n**Contoh:**\n${masterAI.bahasa.mandarinShaanxi.kataKunci.map(k => `• standar: ${k.standar} → Shaanxi: **${k.shaanxi}** (${k.arti})`).join('\n')}\n\nKalo lu ngomong gini, supplier kira lu orang lokal!`,
+                'hokkian|hokkien|福建|fujian': () => `🏮 **HOKKIAN MEDAN (福建话)**\nCiri: ${masterAI.bahasa.hokkianMedan.ciri}\n\n**Kata Kunci:**\n${masterAI.bahasa.hokkianMedan.kataKunci.map(k => `• **${k.hokkian}** = ${k.arti}`).join('\n')}\n\nIni bahasa dagang utama di Medan!`,
+                'medan|gaul|medan gaul': () => `🏝️ **BAHASA MEDAN GAUL**\nCiri: ${masterAI.bahasa.medanGaul.ciri}\n\n**Contoh:**\n${masterAI.bahasa.medanGaul.contohKalimat.join('\n')}`,
+                'semua bahasa|all language|bahasa semua': () => `🗣️ **SEMUA BAHASA GUE:**\n🇨🇳 **Mandarin Shaanxi:** Native (medok)\n🏮 **Hokkian Medan:** Lancar (dagang)\n🏝️ **Medan Gaul:** Native (santai)\n🇮🇩 **Indonesia Formal:** Baik\n🇬🇧 **Inggris:** Menengah\n\nKetik spesifik (cth: 'mandarin', 'hokkian').`,
+                'arti|translate|terjemah': (i) => {
+                    if (i.includes('sā')) return "sā (撒) = apa (Shaanxi)"; if (i.includes('liě')) return "chī liě me (吃咧么) = udah makan? (Shaanxi)"; if (i.includes('zòu')) return "zòu sā (奏撒) = ngapain? (Shaanxi)"; if (i.includes('cuan')) return "cuan = untung (Hokkian)"; if (i.includes('bok cuan')) return "bok cuan = boncos (Hokkian)"; if (i.includes('kamsia')) return "kamsia = makasih (Hokkian)"; if (i.includes('kite')) return "kite = kami (Medan)"; if (i.includes('kaga')) return "kaga = tidak (Medan)";
+                    return "Ketik kata spesifik. Contoh: 'arti cuan'";
+                },
+                'deteksi|bahasa apa': (i) => { let text = i.replace('deteksi', '').replace('bahasa apa', '').trim(); if (text.length < 3) return "Coba ketik kalimatnya. Contoh: 'deteksi sā'"; return masterAI.detectBahasa(text); },
+                'cuan|bisnis|nego|dagang': () => `💰 **JURUS CUAN WANG WEIZE**\n**Filosofi:** ${masterAI.jurusCuan.filosofi}\n\n**Tahapan Nego:**\n${masterAI.jurusCuan.tahapanNego.join('\n')}\n\n**Tips Rahasia:**\n${masterAI.jurusCuan.tips.map(t => `• ${t}`).join('\n')}\nIngat: **DIAM = BONCOS!**`,
+                'sekolah|pendidikan|china': () => `🎓 **RIWAYAT PENDIDIKAN:**\n${masterAI.pendidikan.map(p => `• ${p.tahun}: ${p.sekolah || p.status}`).join('\n')}\n\n**Total:** 8 tahun di China + 4 tahun di Indo = 12 tahun pendidikan formal!`,
+                'umur|usia|tahun': () => `📅 Gue lahir **1998**, sekarang **2026** = **28 tahun**.\n8 tahun di China, sisanya di Medan. Masih muda, masih bisa gas pol! 🚀`,
+                'quote|kata|omelan': () => { const q = ['"10 Tahun di China. Bapak gue asli Shaanxi. Belajar di sini isinya daging biar lu gak **Boncos**!"', '"Darah China 75%, jiwa Indonesia 100%! NKRI harga mati!"', '"Gue satu-satunya 汪 di Medan. Kalau gue mati, punah deh tuh marga!"']; return q[Math.floor(Math.random() * q.length)]; },
+                'unik|fakta|langka': () => { const f = ["🦄 Satu-satunya marga 汪 di Medan!", "🇮🇩 Darah China 75% tapi NKRI harga mati!", "🔄 Bisa switch logat Shaanxi-Medan dalam 1 detik", "🎭 Supplier China kira gue lokal Shaanxi asli"]; return f[Math.floor(Math.random() * f.length)]; }
+            };
+
+            for (let key in r) {
+                let kw = key.split('|');
+                for (let k of kw) { if (input.includes(k)) return (typeof r[key] === 'function' ? r[key](input) : r[key]) + extra; }
+            }
+            return `Gue **Super AI Wang Weize** — hafal semua bahasa:\n• 🇨🇳 Mandarin Shaanxi (native medok)\n• 🏮 Hokkian Medan (lancar dagang)\n• 🏝️ Medan Gaul (asli Medan)\n\nTanya apa aja:\n• 'mandarin' / 'hokkian' / 'medan'\n• 'cuan' → jurus bisnis\n• 'dna' → silsilah keluarga\n• 'cerita' → perjalanan hidup\n• 'quote' → omelan suhu\n\nGas! 🔥` + extra;
+        }
+
+        function askLocalAI(e) {
+            e.preventDefault();
+            const input = document.getElementById('ai-in');
+            let msg = input.value.trim();
+            if(!msg) return;
+
+            const chatBox = document.getElementById('chat-msgs');
+            chatBox.innerHTML += `<div class="flex justify-end mt-2 character-reveal"><span class="chat-bubble-user inline-block">${msg}</span></div>`;
+            input.value = "";
+
+            let rawReply = masterAskAI(msg);
+            let formattedReply = marked.parse(rawReply);
+
+            setTimeout(() => {
+                chatBox.innerHTML += `<div class="flex justify-start mt-2 character-reveal"><div class="chat-bubble-ai inline-block prose prose-invert max-w-full text-xs chinese-ink">${formattedReply}</div></div>`;
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 500);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    </script>
+</body>
+</html>
